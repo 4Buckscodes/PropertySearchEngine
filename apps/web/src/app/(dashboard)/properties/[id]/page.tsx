@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Bookmark, ShieldCheck, Clock, ExternalLink } from "lucide-react";
-import type { PropertyRecord, VerificationRecord, VerificationStatus } from "@pse/shared-types";
+import { ArrowLeft, Bookmark, ShieldCheck, Clock, ExternalLink, Copy, TrendingUp } from "lucide-react";
+import type { CurrencyCode, DuplicateConfidence, PropertyRecord, VerificationRecord, VerificationStatus } from "@pse/shared-types";
 import { formatCurrency, formatDate, formatPropertyType, VERIFICATION_STATUS_META } from "@/lib/format";
 
 const ALL_STATUSES: VerificationStatus[] = [
@@ -23,10 +23,37 @@ const ALL_STATUSES: VerificationStatus[] = [
   "archived",
 ];
 
+interface DuplicateCandidateItem {
+  propertyAId: string;
+  propertyBId: string;
+  confidence: DuplicateConfidence;
+  score: number;
+  signals: string[];
+  otherProperty: {
+    id: string;
+    title: string;
+    locationArea: string;
+    askingPrice: number | null;
+    currency: CurrencyCode;
+    verificationStatus: VerificationStatus;
+  };
+}
+
+interface PriceComparison {
+  count: number;
+  min: number;
+  max: number;
+  average: number;
+  currency: CurrencyCode;
+  note: string;
+}
+
 export default function PropertyDetailPage() {
   const params = useParams<{ id: string }>();
   const [property, setProperty] = useState<PropertyRecord | null>(null);
   const [history, setHistory] = useState<VerificationRecord[]>([]);
+  const [duplicates, setDuplicates] = useState<DuplicateCandidateItem[]>([]);
+  const [priceComp, setPriceComp] = useState<PriceComparison | null>(null);
   const [isSaved, setIsSaved] = useState(false);
   const [newStatus, setNewStatus] = useState<VerificationStatus>("contacted");
   const [contactPerson, setContactPerson] = useState("");
@@ -41,6 +68,8 @@ export default function PropertyDetailPage() {
     const json = await res.json();
     setProperty(json.data.property);
     setHistory(json.data.verificationHistory);
+    setDuplicates(json.data.duplicateCandidates ?? []);
+    setPriceComp(json.data.priceComparison ?? null);
     setIsSaved(json.data.isSaved);
     setNewStatus(json.data.property.verificationStatus);
   };
@@ -182,6 +211,85 @@ export default function PropertyDetailPage() {
               </a>
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* Comparable Price Context & Duplicate Candidates */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="pse-card rounded-lg p-5 space-y-3">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <TrendingUp className="w-4 h-4 text-[var(--accent)]" />
+            Comparable Asking-Price Context
+          </div>
+          {priceComp ? (
+            <div className="space-y-2 text-xs">
+              <div className="grid grid-cols-3 gap-2">
+                <div className="pse-muted rounded p-2.5">
+                  <div className="text-[var(--text-muted)]">Lowest</div>
+                  <div className="font-semibold tabular-nums mt-0.5">
+                    {formatCurrency(priceComp.min, priceComp.currency)}
+                  </div>
+                </div>
+                <div className="pse-muted rounded p-2.5">
+                  <div className="text-[var(--text-muted)]">Average ({priceComp.count})</div>
+                  <div className="font-semibold tabular-nums mt-0.5">
+                    {formatCurrency(priceComp.average, priceComp.currency)}
+                  </div>
+                </div>
+                <div className="pse-muted rounded p-2.5">
+                  <div className="text-[var(--text-muted)]">Highest</div>
+                  <div className="font-semibold tabular-nums mt-0.5">
+                    {formatCurrency(priceComp.max, priceComp.currency)}
+                  </div>
+                </div>
+              </div>
+              <p className="text-[11px] text-[var(--text-muted)]">{priceComp.note}</p>
+            </div>
+          ) : (
+            <p className="text-xs text-[var(--text-muted)]">
+              Insufficient comparable advertised listings in this workspace to show a price range.
+            </p>
+          )}
+        </div>
+
+        <div className="pse-card rounded-lg p-5 space-y-3">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            <Copy className="w-4 h-4 text-[var(--accent)]" />
+            Duplicate Candidates
+          </div>
+          {duplicates.length === 0 ? (
+            <p className="text-xs text-[var(--text-muted)]">
+              No duplicate listing candidates detected across the current workspace.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {duplicates.map((dup) => (
+                <Link
+                  key={dup.otherProperty.id}
+                  href={`/properties/${dup.otherProperty.id}`}
+                  className="block pse-muted rounded-md p-3 text-xs hover:ring-1 hover:ring-[var(--accent)] transition-all space-y-1"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold truncate">{dup.otherProperty.title}</span>
+                    <span
+                      className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase shrink-0 ${
+                        dup.confidence === "high"
+                          ? "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200"
+                          : dup.confidence === "medium"
+                          ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200"
+                          : "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                      }`}
+                    >
+                      {dup.confidence} ({dup.score})
+                    </span>
+                  </div>
+                  <div className="text-[var(--text-muted)]">
+                    Signals: {dup.signals.join(" · ")}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

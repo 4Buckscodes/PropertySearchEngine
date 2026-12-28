@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { PlanEntitlements } from "@pse/shared-types";
-import { formatCurrency } from "@/lib/format";
+import type { AuditLogEntry, PlanEntitlements } from "@pse/shared-types";
+import { formatCurrency, formatDate } from "@/lib/format";
 
 interface UsagePayload {
   organisation: { name: string; subscriptionPlan: string };
   entitlements: PlanEntitlements;
   quotas: Record<string, { used: number; limit: number; remaining: number }>;
   allPlans: PlanEntitlements[];
+  auditLogs: AuditLogEntry[];
 }
 
 export default function SettingsPage() {
@@ -28,10 +29,10 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-          Module 16 · Commercial Readiness
+          Module 16 & 18 · Commercial Readiness & Audit
         </p>
         <h1 className="text-2xl font-serif font-semibold tracking-tight mt-1">
-          Subscription & Usage
+          Subscription, Usage & Audit Log
         </h1>
         <p className="text-sm text-[var(--text-muted)] mt-1">
           Centralised entitlement tracking. Live Paystack billing is disabled until credentials are configured.
@@ -85,6 +86,48 @@ export default function SettingsPage() {
             </div>
           );
         })}
+      </div>
+
+      <div className="pse-card rounded-lg overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--border)]">
+          <h2 className="text-sm font-semibold">Workspace Activity & Audit Log</h2>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="border-b border-[var(--border)] text-left text-[var(--text-muted)] uppercase tracking-wider">
+                <th className="px-5 py-3">Action</th>
+                <th className="px-5 py-3">Entity</th>
+                <th className="px-5 py-3">Details</th>
+                <th className="px-5 py-3 text-right">Date</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border)]">
+              {data.auditLogs.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-5 py-4 text-[var(--text-muted)]">
+                    No audit events recorded yet.
+                  </td>
+                </tr>
+              ) : (
+                data.auditLogs.map((log) => (
+                  <tr key={log.id} className="hover:bg-[var(--surface-muted)]">
+                    <td className="px-5 py-3 font-medium">{log.action}</td>
+                    <td className="px-5 py-3 text-[var(--text-muted)]">
+                      {log.entityType} · {log.entityId}
+                    </td>
+                    <td className="px-5 py-3 text-[var(--text-muted)] font-mono">
+                      {JSON.stringify(log.metadata)}
+                    </td>
+                    <td className="px-5 py-3 text-right text-[var(--text-muted)] whitespace-nowrap">
+                      {formatDate(log.createdAt)}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

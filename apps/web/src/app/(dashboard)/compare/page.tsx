@@ -1,12 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CheckCircle2, AlertTriangle, Scale, ClipboardCheck } from "lucide-react";
 import type { PropertyRecord } from "@pse/shared-types";
 import { formatCurrency, formatDate, formatPropertyType, VERIFICATION_STATUS_META } from "@/lib/format";
+
+interface ComparisonSummary {
+  advantages: string[];
+  tradeoffs: string[];
+  missingInfo: string[];
+  recommendedVerificationSteps: string[];
+}
 
 export default function ComparePage() {
   const [properties, setProperties] = useState<PropertyRecord[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [summary, setSummary] = useState<ComparisonSummary | null>(null);
 
   useEffect(() => {
     fetch("/api/v1/properties")
@@ -17,6 +26,21 @@ export default function ComparePage() {
         setSelectedIds(list.slice(0, 2).map((p) => p.id));
       });
   }, []);
+
+  useEffect(() => {
+    if (selectedIds.length === 0) {
+      setSummary(null);
+      return;
+    }
+    fetch("/api/v1/compare", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ propertyIds: selectedIds }),
+    })
+      .then((r) => r.json())
+      .then((json) => setSummary(json.data ?? null))
+      .catch(() => setSummary(null));
+  }, [selectedIds]);
 
   const toggle = (id: string) => {
     setSelectedIds((prev) =>
@@ -117,6 +141,58 @@ export default function ComparePage() {
               </tr>
             </tbody>
           </table>
+        </div>
+      )}
+
+      {summary && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="pse-card rounded-lg p-5 space-y-2 text-xs">
+            <div className="font-semibold text-sm flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
+              <CheckCircle2 className="w-4 h-4" /> Advantages
+            </div>
+            {summary.advantages.length === 0 ? (
+              <p className="text-[var(--text-muted)]">No confirmed advantages yet — verify availability first.</p>
+            ) : (
+              <ul className="list-disc pl-4 space-y-1 text-[var(--text-muted)]">
+                {summary.advantages.map((a) => <li key={a}>{a}</li>)}
+              </ul>
+            )}
+          </div>
+
+          <div className="pse-card rounded-lg p-5 space-y-2 text-xs">
+            <div className="font-semibold text-sm flex items-center gap-2 text-amber-700 dark:text-amber-400">
+              <Scale className="w-4 h-4" /> Trade-offs
+            </div>
+            {summary.tradeoffs.length === 0 ? (
+              <p className="text-[var(--text-muted)]">No major trade-offs flagged.</p>
+            ) : (
+              <ul className="list-disc pl-4 space-y-1 text-[var(--text-muted)]">
+                {summary.tradeoffs.map((t) => <li key={t}>{t}</li>)}
+              </ul>
+            )}
+          </div>
+
+          <div className="pse-card rounded-lg p-5 space-y-2 text-xs">
+            <div className="font-semibold text-sm flex items-center gap-2 text-rose-700 dark:text-rose-400">
+              <AlertTriangle className="w-4 h-4" /> Missing Information
+            </div>
+            {summary.missingInfo.length === 0 ? (
+              <p className="text-[var(--text-muted)]">All core advertised fields are present.</p>
+            ) : (
+              <ul className="list-disc pl-4 space-y-1 text-[var(--text-muted)]">
+                {summary.missingInfo.map((m) => <li key={m}>{m}</li>)}
+              </ul>
+            )}
+          </div>
+
+          <div className="pse-card rounded-lg p-5 space-y-2 text-xs">
+            <div className="font-semibold text-sm flex items-center gap-2 text-[var(--accent)]">
+              <ClipboardCheck className="w-4 h-4" /> Recommended Verification Steps
+            </div>
+            <ul className="list-disc pl-4 space-y-1 text-[var(--text-muted)]">
+              {summary.recommendedVerificationSteps.map((s) => <li key={s}>{s}</li>)}
+            </ul>
+          </div>
         </div>
       )}
     </div>

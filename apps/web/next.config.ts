@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  serverExternalPackages: ["pdfkit"],
   transpilePackages: [
     "@pse/shared-types",
     "@pse/shared-validation",
