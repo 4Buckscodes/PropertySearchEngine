@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: ["/", "/llms.txt", "/llms-full.txt"],
-        disallow: ["/api/", "/dashboard", "/clients", "/settings", "/shortlists", "/properties", "/search", "/compare", "/sources"],
+        disallow: ["/api/", "/dashboard", "/clients", "/settings", "/shortlists", "/properties", "/search", "/compare", "/sources", "/check", "/unlock"],
       },
       {
         userAgent: ["GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Google-Extended"],

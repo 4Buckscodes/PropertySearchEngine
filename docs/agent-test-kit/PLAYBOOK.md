@@ -2,9 +2,11 @@
 
 **The question:** will Lagos agents forward their listings to us, keep doing it, and pay for what they get back?
 
-You run this by hand from a WhatsApp number for 14 days. No app, no bot. Log everything in `agent-test-tracker.xlsx`, which works out the result for you.
+You run this by hand from a WhatsApp number for 14 days. No bot. Log everything in `agent-test-tracker.xlsx`, which works out the result for you.
 
 Text in [square brackets] is for you to fill in.
+
+**Doing it faster:** the app's **Listing Check** screen (`/check`) finds repeats, writes the reply, and downloads your listings for the tracker. Paste the downloaded rows, without the heading row, into the **Listings** tab starting at cell B5. You still send every reply yourself.
 
 ## 1. The rules
 

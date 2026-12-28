@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Building2,
+  ClipboardCheck,
   LayoutDashboard,
   Search,
   Users,
@@ -19,6 +20,7 @@ import {
 } from "lucide-react";
 
 const NAV_ITEMS = [
+  { href: "/check", label: "Listing Check", icon: ClipboardCheck },
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/search", label: "AI Property Search", icon: Search },
   { href: "/properties", label: "Properties", icon: Building2 },

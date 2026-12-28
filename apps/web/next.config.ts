@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  serverExternalPackages: ["pdfkit"],
+  serverExternalPackages: ["pdfkit", "@electric-sql/pglite", "pg", "sharp"],
   transpilePackages: [
     "@pse/shared-types",
     "@pse/shared-validation",
@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
     "@pse/deduplication",
     "@pse/source-adapters",
     "@pse/billing",
+    "@pse/listing-check",
   ],
   images: {
     unoptimized: true,

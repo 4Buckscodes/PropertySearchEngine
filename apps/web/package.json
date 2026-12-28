@@ -9,9 +9,12 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@electric-sql/pglite": "^0.6.4",
     "@pse/ai": "*",
     "@pse/billing": "*",
     "@pse/deduplication": "*",
+    "@pse/listing-check": "*",
     "@pse/matching": "*",
     "@pse/shared-types": "*",
     "@pse/shared-validation": "*",
@@ -19,13 +22,16 @@
     "lucide-react": "^0.474.0",
     "next": "^15.5.31",
     "pdfkit": "^0.21.0",
+    "pg": "^8.23.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "sharp": "^0.35.6",
     "zod": "^3.24.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",
     "@types/pdfkit": "^0.17.7",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "autoprefixer": "^10.7.1",
