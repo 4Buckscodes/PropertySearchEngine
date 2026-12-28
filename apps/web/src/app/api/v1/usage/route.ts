@@ -17,6 +17,7 @@ export async function GET() {
         pdfExports: checkQuota(plan, "pdfExports", state.usage.pdfExports),
       },
       allPlans: Object.values(PLAN_ENTITLEMENTS),
+      auditLogs: state.auditLogs.slice(0, 20),
     },
   });
 }
