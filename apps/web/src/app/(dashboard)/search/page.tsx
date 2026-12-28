@@ -7,7 +7,9 @@ import type {
   PropertyMatchResult,
   PropertyRecord,
   SearchCriteria,
+  SearchRecencyMonths,
   SourceHealth,
+  TransactionType,
 } from "@pse/shared-types";
 import { formatCurrency, formatDate, MATCH_TIER_META, VERIFICATION_STATUS_META } from "@/lib/format";
 
@@ -74,6 +76,10 @@ export default function SearchPage() {
     }
   };
 
+  const updateCriteria = (patch: Partial<SearchCriteria>) => {
+    setCriteria((prev) => (prev ? { ...prev, ...patch } : prev));
+  };
+
   const getProperty = (id: string) => results?.properties.find((p) => p.id === id);
 
   return (
@@ -86,7 +92,7 @@ export default function SearchPage() {
           AI Property Search
         </h1>
         <p className="text-sm text-[var(--text-muted)] mt-1">
-          Describe a client requirement naturally. Review and verify the extracted criteria before running discovery.
+          Describe a client requirement naturally. Review and edit the extracted criteria before running discovery.
         </p>
       </div>
 
@@ -124,12 +130,12 @@ export default function SearchPage() {
         </div>
       </div>
 
-      {/* Step 2: Review Extracted Criteria */}
+      {/* Step 2: Review & Edit Extracted Criteria */}
       {criteria && (
         <div className="pse-card rounded-lg p-5 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-semibold">2. Review & Confirm Structured Criteria</h2>
+              <h2 className="text-sm font-semibold">2. Review & Edit Structured Criteria</h2>
               {parseMeta && (
                 <p className="text-xs text-[var(--text-muted)]">
                   Parser: {parseMeta.provider}
@@ -158,34 +164,126 @@ export default function SearchPage() {
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-            <div className="pse-muted rounded-md p-3">
-              <div className="text-[var(--text-muted)] font-medium">Transaction & Type</div>
-              <div className="mt-1 font-semibold capitalize">
-                {criteria.transactionType ?? "Any"} ·{" "}
-                {criteria.propertyTypes.length > 0
-                  ? criteria.propertyTypes.map((t) => t.replace(/_/g, " ")).join(", ")
-                  : "Any type"}
-              </div>
-            </div>
-            <div className="pse-muted rounded-md p-3">
-              <div className="text-[var(--text-muted)] font-medium">Budget ({criteria.currency})</div>
-              <div className="mt-1 font-semibold tabular-nums">
-                {criteria.minBudget ? formatCurrency(criteria.minBudget, criteria.currency) : "Any"} —{" "}
-                {criteria.maxBudget ? formatCurrency(criteria.maxBudget, criteria.currency) : "Any"}
-              </div>
-            </div>
-            <div className="pse-muted rounded-md p-3">
-              <div className="text-[var(--text-muted)] font-medium">Preferred Locations</div>
-              <div className="mt-1 font-semibold">
-                {criteria.preferredLocations.join(", ") || "Not specified"}
-              </div>
-            </div>
-            <div className="pse-muted rounded-md p-3">
-              <div className="text-[var(--text-muted)] font-medium">Min Bedrooms</div>
-              <div className="mt-1 font-semibold">
-                {criteria.bedroomsMin !== null ? `${criteria.bedroomsMin} bedrooms` : "Not specified"}
-              </div>
-            </div>
+            <label className="space-y-1">
+              <span className="text-[var(--text-muted)] font-medium">Transaction Type</span>
+              <select
+                value={criteria.transactionType ?? ""}
+                onChange={(e) =>
+                  updateCriteria({
+                    transactionType: (e.target.value || null) as TransactionType | null,
+                  })
+                }
+                className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 text-xs"
+              >
+                <option value="">Any</option>
+                <option value="sale">Sale</option>
+                <option value="rent">Rent</option>
+                <option value="shortlet">Shortlet</option>
+                <option value="lease">Lease</option>
+                <option value="joint_venture">Joint Venture</option>
+              </select>
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-[var(--text-muted)] font-medium">Min Budget ({criteria.currency})</span>
+              <input
+                type="number"
+                value={criteria.minBudget ?? ""}
+                onChange={(e) =>
+                  updateCriteria({
+                    minBudget: e.target.value ? Number(e.target.value) : null,
+                  })
+                }
+                placeholder="No minimum"
+                className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 text-xs tabular-nums"
+              />
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-[var(--text-muted)] font-medium">Max Budget ({criteria.currency})</span>
+              <input
+                type="number"
+                value={criteria.maxBudget ?? ""}
+                onChange={(e) =>
+                  updateCriteria({
+                    maxBudget: e.target.value ? Number(e.target.value) : null,
+                  })
+                }
+                placeholder="No maximum"
+                className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 text-xs tabular-nums"
+              />
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-[var(--text-muted)] font-medium">Min Bedrooms</span>
+              <input
+                type="number"
+                min={0}
+                value={criteria.bedroomsMin ?? ""}
+                onChange={(e) =>
+                  updateCriteria({
+                    bedroomsMin: e.target.value ? Number(e.target.value) : null,
+                  })
+                }
+                placeholder="Any"
+                className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 text-xs"
+              />
+            </label>
+
+            <label className="space-y-1 sm:col-span-2">
+              <span className="text-[var(--text-muted)] font-medium">Preferred Locations (comma-separated)</span>
+              <input
+                type="text"
+                value={criteria.preferredLocations.join(", ")}
+                onChange={(e) =>
+                  updateCriteria({
+                    preferredLocations: e.target.value
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter(Boolean),
+                  })
+                }
+                placeholder="e.g. Gbagada, Magodo"
+                className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 text-xs"
+              />
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-[var(--text-muted)] font-medium">Excluded Locations</span>
+              <input
+                type="text"
+                value={criteria.excludedLocations.join(", ")}
+                onChange={(e) =>
+                  updateCriteria({
+                    excludedLocations: e.target.value
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter(Boolean),
+                  })
+                }
+                placeholder="e.g. Ajah"
+                className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 text-xs"
+              />
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-[var(--text-muted)] font-medium">Recency Window</span>
+              <select
+                value={criteria.recencyMonths}
+                onChange={(e) =>
+                  updateCriteria({
+                    recencyMonths: Number(e.target.value) as SearchRecencyMonths,
+                  })
+                }
+                className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 text-xs"
+              >
+                <option value={6}>Last 6 months</option>
+                <option value={12}>Last 12 months</option>
+                <option value={18}>Last 18 months</option>
+                <option value={24}>Last 24 months</option>
+                <option value={0}>All permitted</option>
+              </select>
+            </label>
           </div>
 
           <div className="flex flex-wrap gap-2 text-xs">
