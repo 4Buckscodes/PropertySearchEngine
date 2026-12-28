@@ -1,0 +1,24 @@
+# Property Search Engine (PSE) — Abundance Abode Realty
+
+> AI-powered Property Intelligence, Discovery, and Sourcing SaaS for Nigerian real estate professionals, starting in Lagos.
+
+Property Search Engine (PSE) helps independent real estate agents, property consultants, researchers, and agencies turn scattered property advertisements into structured, auditable property intelligence.
+
+## Core Capabilities
+- **AI Property Brief Parsing**: Converts natural-language client requirements into editable structured criteria (transaction type, budget range, bedrooms, preferred/excluded locations, excluded property types, title requirements, recency window) without inventing unstated constraints.
+- **Hybrid Property Matching**: Deterministic hard filters run before weighted scoring (Location 25, Budget 25, Property Type 15, Specifications 15, Features 10, Advertised Title 5, Freshness 5).
+- **Trust & Verification Workflow**: Separates advertised claims from agent-supplied and independently verified facts with auditable verification history and explicit status transitions.
+- **Date Intelligence**: Tracks original publication date, advertised update date, first discovered date, and last checked date separately; unknown dates remain explicitly unknown.
+- **Duplicate Detection & Price Context**: Flags high/medium/low confidence duplicate candidates without discarding source provenance, and summarizes comparable advertised asking prices.
+- **Client CRM & Branded Shortlists**: Manages client enquiries, follow-up reminders, side-by-side comparisons with trade-off summaries, and downloadable Abundance Abode Realty shortlist reports.
+
+## Documentation
+- [Full LLM Reference](/llms-full.txt): Detailed architecture, API routes, matching rubric, and data quality rules.
+- [Homepage](/): Product overview and entry point for Abundance Abode Realty's Property Search Engine.
+- [Sign In](/login): Agent and agency workspace authentication.
+
+## Market & Company
+- **Product**: Property Search Engine (PSE)
+- **Company**: Abundance Abode Realty
+- **Initial Market**: Lagos, Nigeria (planned expansion to Abuja, Ibadan, and other Nigerian cities)
+- **Category**: Real Estate Intelligence & Sourcing SaaS

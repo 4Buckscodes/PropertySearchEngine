@@ -1,0 +1,59 @@
+# Property Search Engine (PSE) — Full Reference for LLMs & Answer Engines
+
+## Overview
+Property Search Engine (PSE) by Abundance Abode Realty is a multi-tenant TypeScript monorepo built for real estate professionals in Nigeria (initial market: Lagos). It is not a listing directory; it is a property intelligence, discovery, verification, and client presentation platform.
+
+## Architecture
+- **Frontend & API**: Next.js 15 App Router, React 19, TypeScript, Tailwind CSS
+- **Database**: Neon PostgreSQL with Drizzle ORM (26 relational tables + Row-Level Security template)
+- **Background Worker**: `apps/worker` search orchestration pipeline (Inngest / Trigger.dev ready)
+- **Shared Packages**:
+  - `@pse/shared-types`: Core domain types with strict evidence provenance
+  - `@pse/shared-validation`: Zod validation schemas
+  - `@pse/database`: Drizzle ORM schema and SQL migrations
+  - `@pse/ai`: Natural-language brief parser, query generator, and comparison summary builder
+  - `@pse/matching`: Deterministic hard-filter + 100-point weighted scoring engine
+  - `@pse/deduplication`: Multi-signal duplicate candidate detector
+  - `@pse/source-adapters`: Provider-independent `PropertySourceAdapter` interface and health checks
+  - `@pse/billing`: Centralised plan entitlements (`free`, `professional`, `agency`, `enterprise`) and Paystack boundary
+
+## Hybrid Matching Weights (100 Points)
+Hard filters execute first and cannot be overridden by any AI score:
+1. Excluded locations
+2. Excluded property types
+3. Transaction type mismatch
+4. Asking price exceeding max budget (matching currency)
+5. Bedroom count below explicit minimum
+
+Scoring weights:
+- Location: 25
+- Budget: 25
+- Property Type: 15
+- Specifications (bedrooms/bathrooms/toilets): 15
+- Features / Amenities: 10
+- Advertised Title Information: 5
+- Freshness (original publication date): 5
+
+Match tiers: `exact_match`, `strong_match`, `close_alternative`, `conditional_lead`, `excluded`.
+
+## Data Quality & Trust Rules
+- Unknown title status stays unknown.
+- Unknown publication dates stay unknown.
+- Online advertisements are never treated as confirmed availability.
+- Advertised title claims (e.g., Certificate of Occupancy, Governor's Consent) are never presented as legally verified without independent professional verification.
+- Original advertisement URLs and source provenance are preserved during deduplication.
+
+## Versioned REST API (`/api/v1/*`)
+- `POST /api/v1/searches/parse` — Parse natural-language brief into structured criteria
+- `GET / POST /api/v1/searches` — List searches or execute a hybrid match search
+- `GET / POST /api/v1/properties` — Filter/list properties or log agent-supplied leads
+- `GET /api/v1/properties/:id` — Property detail, verification history, duplicate candidates, and price context
+- `POST /api/v1/properties/:id/verify` — Record auditable verification event
+- `POST /api/v1/properties/:id/save` — Toggle saved lead
+- `GET / POST /api/v1/clients` — List or create clients
+- `POST /api/v1/compare` — Generate structured advantages, trade-offs, missing info, and verification steps
+- `GET / POST /api/v1/shortlists` — List or create branded shortlists
+- `GET /api/v1/shortlists/:id/export` — Export downloadable Abundance Abode Realty shortlist report
+- `GET /api/v1/sources` — Live source adapter health checks
+- `GET /api/v1/usage` — Plan entitlements, quota usage, and audit log
+- `GET /api/v1/dashboard` — Live operational dashboard metrics
