@@ -157,7 +157,7 @@ export function parsePropertyBrief(rawBrief: string): ParseBriefResult {
   let maxBudget: number | null = null;
   const amountRegex = /(?:₦|N|NGN|\$|USD|£|GBP)?\s*(\d+(?:[.,]\d+)?)\s*(billion|million|thousand|m|b|k)?\b/gi;
   const betweenMatch = text.match(
-    /between\s+(?:₦|N|NGN|\$|USD|£|GBP)?\s*(\d+(?:[.,]\d+)?)\s*(billion|million|m|b)?\s+(?:and|to|-)\s+(?:₦|N|NGN|\$|USD|£|GBP)?\s*(\d+(?:[.,]\d+)?)\s*(billion|million|m|b)?/i
+    /(?:between\s+)?(?:₦|N|NGN|\$|USD|£|GBP)?\s*(\d+(?:[.,]\d+)?)\s*(billion|million|thousand|m|b|k)?\s*(?:and|to|-|–)\s*(?:₦|N|NGN|\$|USD|£|GBP)?\s*(\d+(?:[.,]\d+)?)\s*(billion|million|thousand|m|b|k)\b/i
   );
   if (betweenMatch) {
     const multA = betweenMatch[2] || betweenMatch[4];

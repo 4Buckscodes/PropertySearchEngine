@@ -82,6 +82,15 @@ describe("AI Property Brief Parser", () => {
     expect(result.criteria.maxBudget).toBeNull();
     expect(result.warnings.length).toBeGreaterThan(0);
   });
+
+  it("parses budget ranges without the word 'between'", () => {
+    const result = parsePropertyBrief(
+      "4-bed detached house in Gbagada budget 100m to 120m exclude Ajah"
+    );
+    expect(result.criteria.minBudget).toBe(100_000_000);
+    expect(result.criteria.maxBudget).toBe(120_000_000);
+    expect(result.criteria.excludedLocations).toContain("Ajah");
+  });
 });
 
 describe("Hybrid Property Matching Engine", () => {
