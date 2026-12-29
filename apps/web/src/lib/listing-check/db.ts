@@ -56,6 +56,8 @@ CREATE TABLE IF NOT EXISTS listing_check.not_same (
 async function openPostgres(url: string): Promise<Db> {
   const { Pool } = await import("pg");
   const pool = new Pool({ connectionString: url, max: 3 });
+  // Hosted Postgres drops idle connections. Without a listener that would crash the server; the pool reconnects itself.
+  pool.on("error", (err) => console.warn("Listing Check: idle database connection closed:", err.message));
   await pool.query(SCHEMA);
   return {
     query: async (sql, params) => (await pool.query(sql, params)).rows,
